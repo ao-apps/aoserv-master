@@ -544,18 +544,7 @@ public abstract class AoservMaster {
       out.writeLong(seq); // out is buffered, so no I/O created by writing this early
     }
     process.commandRunning();
-      {
-        int conc = concurrency.incrementAndGet();
-        while (true) {
-          int maxConc = maxConcurrency.get();
-          if (maxConc >= conc) {
-            break;
-          }
-          if (maxConcurrency.compareAndSet(maxConc, conc)) {
-            break;
-          }
-        }
-      }
+    maxConcurrency.accumulateAndGet(concurrency.incrementAndGet(), Math::max);
     requestCount.increment();
     // Time is not added for the cache invalidation connection
     boolean addTime = true;
