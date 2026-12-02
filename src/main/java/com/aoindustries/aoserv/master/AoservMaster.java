@@ -116,7 +116,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.LongAdder;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -177,9 +177,9 @@ public abstract class AoservMaster {
 
   private static final AtomicInteger maxConcurrency = new AtomicInteger();
 
-  private static final AtomicLong requestCount = new AtomicLong();
+  private static final LongAdder requestCount = new LongAdder();
 
-  private static final AtomicLong totalTime = new AtomicLong();
+  private static final LongAdder totalTime = new LongAdder();
 
   /**
    * Creates a new, running <code>AOServServer</code>.
@@ -320,11 +320,11 @@ public abstract class AoservMaster {
   }
 
   public static long getRequestTotalTime() {
-    return totalTime.get();
+    return totalTime.longValue();
   }
 
   public static long getRequestTransactions() {
-    return requestCount.get();
+    return requestCount.longValue();
   }
 
   public static long getStartTime() {
@@ -556,7 +556,7 @@ public abstract class AoservMaster {
           }
         }
       }
-    requestCount.incrementAndGet();
+    requestCount.increment();
     // Time is not added for the cache invalidation connection
     boolean addTime = true;
     // The return value
@@ -10533,7 +10533,7 @@ public abstract class AoservMaster {
     } finally {
       if (addTime) {
         concurrency.decrementAndGet();
-        totalTime.addAndGet(System.currentTimeMillis() - requestStartTime);
+        totalTime.add(System.currentTimeMillis() - requestStartTime);
       }
     }
     return keepOpen;
